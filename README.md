@@ -9,10 +9,20 @@ Bare-metal driver development for the STM32F411RE microcontroller using register
 
 ## SPI Features
 
-* Polling Transmission
-* Polling Reception
-* Interrupt Transmission
-* Interrupt Reception
+* Polling transmission
+* Polling reception
+* Interrupt transmission
+* Interrupt reception
+
+Logic analyzer output: [SPI master send polling mode](docs/images/SPI_master_data_tx_polling.png)
+
+## I2C Features
+
+* Polling transmission
+* Polling reception
+* Interrupt transmission and reception
+
+Logic analyzer output: [Received Nack while testing I2C](docs\images\I2C_nack.png)
 
 ## Hardware Used
 
@@ -36,9 +46,9 @@ Bare-metal driver development for the STM32F411RE microcontroller using register
 | Driver | Status      |
 | ------ | ----------- |
 | GPIO   | Complete    |
-| SPI    | In Progress |
+| SPI    | Complete    |
 | UART   | In Progress |
-| I2C    | In Progress |
+| I2C    | Complete    |
 
 ## Repository Structure
 
