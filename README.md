@@ -22,7 +22,7 @@ Logic analyzer output: [SPI master send polling mode](docs/images/SPI_master_dat
 * Polling reception
 * Interrupt transmission and reception
 
-Logic analyzer output: [Received Nack while testing I2C](docs\images\I2C_nack.png)
+Logic analyzer output: [Received Nack while testing I2C](docs/images/I2C_nack.png)
 
 ## Hardware Used
 
