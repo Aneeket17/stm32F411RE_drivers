@@ -1,17 +1,19 @@
 /*
- * 010)i2c_master_rx.c
+ * 011_i2c_master_rx_IT.c
  *
  *  Created on: Aug 30, 2026
  *      Author: joshi
  */
 
+
 #include<stdio.h>
 #include<string.h>
 #include "stm32f411xx.h"
 
-//extern void initialise_monitor_handles();
+extern void initialise_monitor_handles();
 
-
+//Flag variable
+uint8_t rxComplt = RESET;
 
 #define MY_ADDR 0x61;
 
@@ -69,7 +71,7 @@ void I2C1_Inits(void)
 
 void GPIO_ButtonInit(void)
 {
-	GPIO_Handle_t GPIOBtn;
+	GPIO_Handle_t GPIOBtn,GpioLed;
 
 	//this is btn gpio configuration
 	GPIOBtn.pGPIOx = GPIOA;
@@ -79,6 +81,16 @@ void GPIO_ButtonInit(void)
 	GPIOBtn.GPIO_PinConfig.PinPuPdControl = GPIO_PIN_NO_PUPD;
 
 	GPIO_Init(&GPIOBtn);
+
+	//this is led gpio configuration
+	GpioLed.pGPIOx = GPIOD;
+	GpioLed.GPIO_PinConfig.PinNumber = GPIO_PIN_12;
+	GpioLed.GPIO_PinConfig.PinMode = GPIO_MODE_OUT;
+	GpioLed.GPIO_PinConfig.PinSpeed = GPIO_SPEED_FAST;
+	GpioLed.GPIO_PinConfig.PinOPType = GPIO_OUT_TYPE_OD;
+	GpioLed.GPIO_PinConfig.PinPuPdControl = GPIO_PIN_NO_PUPD;
+
+	GPIO_Init(&GpioLed);
 
 }
 
@@ -90,9 +102,7 @@ int main(void)
 
 	uint8_t len;
 
-	//initialise_monitor_handles();
-
-	//printf("Application is running\n");
+	printf("Application is running\n");
 
 	GPIO_ButtonInit();
 
@@ -101,6 +111,10 @@ int main(void)
 
 	//i2c peripheral configuration
 	I2C1_Inits();
+
+	//I2C IRQ configurations
+	I2C_IRQInterruptConfig(IRQ_NO_I2C1_EV,ENABLE);
+	I2C_IRQInterruptConfig(IRQ_NO_I2C1_ER,ENABLE);
 
 	//enable the i2c peripheral
 	I2C_PeripheralControl(I2C1,ENABLE);
@@ -118,21 +132,71 @@ int main(void)
 
 		commandcode = 0x51;
 
-		I2C_MasterSendData(&I2C1Handle,&commandcode,1,SLAVE_ADDR,I2C_ENABLE_SR);
 
-		I2C_MasterReceiveData(&I2C1Handle,&len,1,SLAVE_ADDR,I2C_ENABLE_SR);
+		while(I2C_MasterSendDataIT(&I2C1Handle,&commandcode,1,SLAVE_ADDR,I2C_ENABLE_SR) != I2C_READY);
+
+		while(I2C_MasterReceiveDataIT(&I2C1Handle,&len,1,SLAVE_ADDR,I2C_ENABLE_SR)!= I2C_READY);
+
+
 
 		commandcode = 0x52;
-		I2C_MasterSendData(&I2C1Handle,&commandcode,1,SLAVE_ADDR,I2C_ENABLE_SR);
+		while(I2C_MasterSendDataIT(&I2C1Handle,&commandcode,1,SLAVE_ADDR,I2C_ENABLE_SR) != I2C_READY);
 
 
-		I2C_MasterReceiveData(&I2C1Handle,rcv_buf,len,SLAVE_ADDR,I2C_DISABLE_SR);
+		while(I2C_MasterReceiveDataIT(&I2C1Handle,rcv_buf,len,SLAVE_ADDR,I2C_DISABLE_SR)!= I2C_READY);
+
+		rxComplt = RESET;
+
+		//wait till rx completes
+        while(rxComplt != SET)
+        {
+
+        }
 
 		rcv_buf[len+1] = '\0';
 
-		//printf("Data : %s",rcv_buf);
+		printf("Data : %s",rcv_buf);
+
+		rxComplt = RESET;
 
 	}
 
 }
 
+
+void I2C1_EV_IRQHandler (void)
+{
+	I2C_EV_IRQHandling(&I2C1Handle);
+}
+
+
+void I2C1_ER_IRQHandler (void)
+{
+	I2C_ER_IRQHandling(&I2C1Handle);
+}
+
+
+
+void I2C_ApplicationEventCallback(I2C_Handle_t *pI2CHandle,uint8_t AppEv)
+{
+     if(AppEv == I2C_EV_TX_CMPLT)
+     {
+    	 printf("Tx is completed\n");
+     }else if (AppEv == I2C_EV_RX_CMPLT)
+     {
+    	 printf("Rx is completed\n");
+    	 rxComplt = SET;
+     }else if (AppEv == I2C_ERROR_AF)
+     {
+    	 printf("Error : Ack failure\n");
+    	 //in master ack failure happens when slave fails to send ack for the byte
+    	 //sent from the master.
+    	 I2C_CloseSendData(pI2CHandle);
+
+    	 //generate the stop condition to release the bus
+    	 I2C_GenerateStopCondition(I2C1);
+
+    	 //Hang in infinite loop
+    	 while(1);
+     }
+}
