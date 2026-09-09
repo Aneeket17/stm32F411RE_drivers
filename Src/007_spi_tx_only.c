@@ -61,6 +61,7 @@ void SPI2_Peripherals_Init(void)
 	SPI_Init(&SPI2_Handle);
 }
 
+
 void GPIO_ButtonInit(void)
 {
 	GPIO_Handle_t gpio_button;

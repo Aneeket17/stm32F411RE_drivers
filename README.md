@@ -1,6 +1,6 @@
 # STM32F411 Register-Level Drivers
 
-Bare-metal driver development for the STM32F411RE microcontroller using register-level programming.
+Bare-metal driver development for the STM32F411RE microcontroller using register-level programming based on "Mastering Microcontroller and Embedded Driver Development" on Udemy by FastBit Embedded Brain Academy
 
 ## Drivers Implemented
 
@@ -22,7 +22,7 @@ Logic analyzer output: [SPI master send polling mode](docs/images/SPI_master_dat
 * Polling reception
 * Interrupt transmission and reception
 
-Logic analyzer output: [Received Nack while testing I2C](docs/images/I2C_nack.png)
+Logic analyzer output: [Testing I2C (Nack)](docs/images/I2C_nack.png)
 
 ## Hardware Used
 
@@ -43,12 +43,22 @@ Logic analyzer output: [Received Nack while testing I2C](docs/images/I2C_nack.pn
 
 ## Current Status
 
-| Driver | Status      |
-| ------ | ----------- |
-| GPIO   | Complete    |
-| SPI    | Complete    |
-| UART   | In Progress |
-| I2C    | Complete    |
+| Driver | Status                       |
+| ------ | ---------------------------- |
+| GPIO   | Register configuration       |
+|        | Input/output                 |
+|        | Interrupt support            |
+|        | Tested on hardware           |
+| SPI    | Polling TX                   |
+|        | Polling RX                   |
+|        | Interrupt TX                 |
+|        | Interrupt RX                 |
+|        | Logic analyzer verification  |
+| UART   | Polling TX                   |
+| I2C    | Polling TX                   |
+|        | Polling RX                   |
+|        | Interrupt TX                 |
+|        | Interrupt RX                 |
 
 ## Repository Structure
 
