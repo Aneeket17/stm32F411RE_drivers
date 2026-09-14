@@ -6,6 +6,8 @@ Bare-metal driver development for the STM32F411RE microcontroller using register
 
 * GPIO
 * SPI
+* I2C
+* UART
 
 ## SPI Features
 
@@ -23,6 +25,10 @@ Logic analyzer output: [SPI master send polling mode](docs/images/SPI_master_dat
 * Interrupt transmission and reception
 
 Logic analyzer output: [Testing I2C (Nack)](docs/images/I2C_nack.png)
+
+## UART Features
+
+* Polling transmission
 
 ## Hardware Used
 
